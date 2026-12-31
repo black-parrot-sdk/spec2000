@@ -1,7 +1,12 @@
-TOP          ?= $(shell git rev-parse --show-toplevel)
-BP_SDK_DIR   ?= $(TOP)/..
-BENCHMARK_DIR = $(BP_SDK_DIR)/spec2000/spec2000/benchmarks/spec2000/$(SUITE)/$(BENCHMARK)
-MKLFS = dramfs_mklfs
+# Defaults for building in this directory of black-parrot-sdk. The SDK's
+# top-level Makefile exports its own settings, which win over these.
+BP_DIR         ?= $(abspath $(CURDIR)/..)
+BP_INSTALL_DIR ?= $(BP_DIR)/install
+CROSS_COMPILE  ?= riscv64-unknown-elf-
+export PATH    := $(BP_INSTALL_DIR)/bin:$(PATH)
+
+BENCHMARK_DIR = $(CURDIR)/spec2000/benchmarks/spec2000/$(SUITE)/$(BENCHMARK)
+MKLFS = riscv64-unknown-elf-dramfs_mklfs
 
 comma:= ,
 empty:=
@@ -17,11 +22,12 @@ comma:= ,
 empty:=
 space:= $(empty) $(empty)
 
-RISCV_GCC       = $(CROSS_COMPILE)gcc
-RISCV_GCC_OPTS  = -O2 -mabi=lp64d -march=rv64gc -mcmodel=medany -mstrict-align -fcommon -I$(BP_SDK_INCLUDE_DIR)
+RISCV_GCC       = $(CROSS_COMPILE)gcc -std=gnu89
+RISCV_GCC_OPTS  = -O2 -mabi=lp64d -march=rv64gc -mcmodel=medany -mstrict-align -fcommon
+RISCV_GCC_OPTS += -Wno-implicit-function-declaration -Wno-implicit-int -Wno-return-mismatch
 RISCV_GCC_OPTS += -Irawlib $(BENCHMARK_DEFS)
 RISCV_GCC_OPTS += -D__init_argc=$(words $(ARGV)) -D__init_argv=\"$(subst $(space),\"$(comma)\",$(strip $(ARGV)))\"
-RISCV_LINK_OPTS = -T $(BP_SDK_LINKER_DIR)/riscv.ld -L$(BP_SDK_LIB_DIR) -static -lgfortran -lm -Wl,--whole-archive -lperch -Wl,--no-whole-archive
+RISCV_LINK_OPTS = -static -lgfortran -lm --specs=dramfs.specs --specs=perch.specs
 
 OBJECT_FILES = lfs.o extra_init.o raw.o $(BENCHMARK_OBJS)
 
