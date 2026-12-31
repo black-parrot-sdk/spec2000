@@ -1,3 +1,10 @@
+# Defaults for building in this directory of black-parrot-sdk. The SDK's
+# top-level Makefile exports its own settings, which win over these.
+BP_DIR         ?= $(abspath $(CURDIR)/..)
+BP_INSTALL_DIR ?= $(BP_DIR)/install
+CROSS_COMPILE  ?= riscv64-unknown-elf-
+export PATH    := $(BP_INSTALL_DIR)/bin:$(PATH)
+
 BENCHMARK_DIR = $(CURDIR)/spec2000/benchmarks/spec2000/$(SUITE)/$(BENCHMARK)
 MKLFS = riscv64-unknown-elf-dramfs_mklfs
 
@@ -16,7 +23,7 @@ empty:=
 space:= $(empty) $(empty)
 
 RISCV_GCC       = $(CROSS_COMPILE)gcc -std=gnu89
-RISCV_GCC_OPTS  = -O2 -mabi=lp64d -march=rv64gc -mcmodel=medany -mstrict-align -fcommon -I$(BP_SDK_INCLUDE_DIR)
+RISCV_GCC_OPTS  = -O2 -mabi=lp64d -march=rv64gc -mcmodel=medany -mstrict-align -fcommon
 RISCV_GCC_OPTS += -Wno-implicit-function-declaration -Wno-implicit-int -Wno-return-mismatch
 RISCV_GCC_OPTS += -Irawlib $(BENCHMARK_DEFS)
 RISCV_GCC_OPTS += -D__init_argc=$(words $(ARGV)) -D__init_argv=\"$(subst $(space),\"$(comma)\",$(strip $(ARGV)))\"
